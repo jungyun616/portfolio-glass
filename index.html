@@ -72,8 +72,15 @@ html, body {
 <div id="cursor-dot"></div>
 
 <script>
-  const RADIUS = Math.min(window.innerWidth, window.innerHeight) * 0.18;
-  const D = RADIUS * 2;
+  let RADIUS;
+
+if (window.innerWidth < 768) {
+  RADIUS = 80;   // mobile
+} else {
+  RADIUS = 180;  // desktop
+}
+
+const D = RADIUS * 2;
   const MAGNIFY = 1.15;
 
   const wrap = document.getElementById('lens-wrap');
