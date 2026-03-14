@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  cursor: none;
+  background: #111;
+}
+
+#bg-img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  filter: blur(15px) brightness(0.7);
+  transform: scale(1.05);
+}
+
+#lens-wrap {
+  position: absolute;
+  z-index: 10;
+  border-radius: 50%;
+  overflow: hidden; 
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.4);
+}
+
+#lens-img {
+  position: absolute;
+  object-fit: cover;
+}
+
+#lens-ring {
+  position: absolute;
+  z-index: 11;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  border: 1px solid rgba(255,255,255,0.25);
+  background: radial-gradient(ellipse 60% 40% at 50% 10%, rgba(255,255,255,0.2) 0%, transparent 100%);
+  box-shadow: inset 0 2px 4px rgba(255,255,255,0.4), inset 0 -2px 4px rgba(0,0,0,0.2);
+}
+
+#cursor-dot {
+  position: absolute;
+  z-index: 99;
+  pointer-events: none;
+  width: 6px; height: 6px;
+  background: #fff;
+  border-radius: 50%;
+  transform: translate(-50%,-50%);
+  box-shadow: 0 0 10px rgba(255,255,255,0.8);
+}
+</style>
+</head>
+<body>
+
+<img id="bg-img" src="bg.png" alt="background">
+
+<div id="lens-wrap">
+  <img id="lens-img" src="bg.png" alt="lens content">
+</div>
+
+<div id="lens-ring"></div>
+<div id="cursor-dot"></div>
+
+<script>
+  const RADIUS = 180;
+  const D = RADIUS * 2;
+  const MAGNIFY = 1.15;
+
+  const wrap = document.getElementById('lens-wrap');
+  const lImg = document.getElementById('lens-img');
+  const ring = document.getElementById('lens-ring');
+  const dot = document.getElementById('cursor-dot');
+
+  wrap.style.width = D + 'px'; wrap.style.height = D + 'px';
+  ring.style.width = D + 'px'; ring.style.height = D + 'px';
+
+  let mouseX = window.innerWidth / 2;
+  let mouseY = window.innerHeight / 2;
+  let lensX = mouseX;
+  let lensY = mouseY;
+
+  function alignImage(cx, cy) {
+    const sw = window.innerWidth;
+    const sh = window.innerHeight;
+    const vw = sw * MAGNIFY;
+    const vh = sh * MAGNIFY;
+    const scaleOffX = cx * MAGNIFY - cx;
+    const scaleOffY = cy * MAGNIFY - cy;
+
+    lImg.style.width = vw + 'px';
+    lImg.style.height = vh + 'px';
+    lImg.style.left = -(cx - RADIUS) - scaleOffX + 'px';
+    lImg.style.top = -(cy - RADIUS) - scaleOffY + 'px';
+  }
+
+  function updatePointer(x, y) {
+    mouseX = x; 
+    mouseY = y;
+    dot.style.left = x + 'px'; 
+    dot.style.top = y + 'px';
+  }
+
+  window.addEventListener('mousemove', e => updatePointer(e.clientX, e.clientY));
+  window.addEventListener('touchmove', e => updatePointer(e.touches[0].clientX, e.touches[0].clientY));
+
+  (function loop() {
+    lensX += (mouseX - lensX) * 0.15;
+    lensY += (mouseY - lensY) * 0.15;
+    
+    wrap.style.left = lensX + 'px'; 
+    wrap.style.top = lensY + 'px';
+    ring.style.left = lensX + 'px'; 
+    ring.style.top = lensY + 'px';
+    
+    alignImage(lensX, lensY);
+    requestAnimationFrame(loop);
+  })();
+</script>
+</body>
+</html>
